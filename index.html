@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strassen Matrix Multiplication - Renewable Energy Grid</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #22d3ee, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+
+        .controls {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        label {
+            font-weight: 500;
+            color: #cbd5e1;
+        }
+
+        select, button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            background: rgba(15, 23, 42, 0.9);
+            color: #e2e8f0;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button {
+            background: linear-gradient(135deg, #22d3ee, #10b981);
+            border: none;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(34, 211, 238, 0.3);
+        }
+
+        .matrices-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .matrix-section {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .matrix-section h2 {
+            margin-bottom: 1rem;
+            color: #22d3ee;
+            font-size: 1.25rem;
+        }
+
+        .matrix-grid {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .matrix-grid input {
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            background: rgba(15, 23, 42, 0.9);
+            color: #e2e8f0;
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        .matrix-grid input:focus {
+            outline: none;
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+        }
+
+        .result-section {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-section h2 {
+            margin-bottom: 1rem;
+            color: #10b981;
+            font-size: 1.25rem;
+        }
+
+        .result-matrix {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-cell {
+            padding: 0.75rem;
+            border-radius: 6px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .metric-card {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .metric-label {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            color: #22d3ee;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .sdg-banner {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.2), rgba(16, 185, 129, 0.2));
+            border: 1px solid rgba(34, 211, 238, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .sdg-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(34, 211, 238, 0.2);
+            border: 2px solid #22d3ee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .sdg-content {
+            flex: 1;
+        }
+
+        .sdg-header {
+            margin-bottom: 0.5rem;
+        }
+
+        .sdg-header h2 {
+            color: #22d3ee;
+            font-size: 1.25rem;
+            margin: 0;
+        }
+
+        .sdg-subtitle {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            margin: 0;
+        }
+
+        .sdg-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin: 0 0 0.25rem 0;
+        }
+
+        .sdg-text {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .info-card-header {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-icon {
+            color: #22d3ee;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        .info-card-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card-text {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .complexity-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .complexity-item span {
+            font-family: monospace;
+            color: #22d3ee;
+        }
+
+        .complexity-section {
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+            margin-top: 1rem;
+            padding-top: 1rem;
+        }
+
+        .complexity-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .complexity-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            font-size: 0.75rem;
+        }
+
+        .complexity-label {
+            color: #94a3b8;
+            margin-bottom: 0.25rem;
+        }
+
+        .complexity-value {
+            font-family: monospace;
+            color: #22d3ee;
+        }
+
+        @media (max-width: 768px) {
+            .matrices-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .sdg-banner {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .complexity-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SDG 7 Banner -->
+        <div class="sdg-banner">
+            <div class="sdg-icon">💡</div>
+            <div class="sdg-content">
+                <div class="sdg-header">
+                    <h2>UN SDG 7</h2>
+                    <p class="sdg-subtitle">Sustainable Development Goal</p>
+                </div>
+                <div class="sdg-description">
+                    <p class="sdg-title">Affordable and Clean Energy</p>
+                    <p class="sdg-text">Ensuring access to affordable, reliable, sustainable and modern energy for all through efficient grid optimization</p>
+                </div>
+            </div>
+        </div>
+
+        <h1>Strassen Matrix Multiplication</h1>
+        <p class="subtitle">Renewable Energy Grid Simulation</p>
+
+        <div class="controls">
+            <div class="control-row">
+                <label for="matrixSize">Matrix Size:</label>
+                <select id="matrixSize">
+                    <option value="2">2x2</option>
+                    <option value="4" selected>4x4</option>
+                    <option value="8">8x8</option>
+                </select>
+                <button onclick="generateSampleData()">Generate Sample Data</button>
+                <button onclick="calculate()">Calculate</button>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-card-header">
+                    <span class="info-icon">ℹ️</span>
+                    <div>
+                        <div class="info-card-title">Grid Simulation Context</div>
+                        <div class="info-card-text">
+                            Matrix A represents energy generation capacity (sources × time periods) and Matrix B represents load distribution (time periods × consumption nodes). 
+                            The result shows the optimal energy flow distribution across the renewable energy grid network.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="info-card">
+                <div class="info-card-header">
+                    <span class="info-icon">🧮</span>
+                    <div>
+                        <div class="info-card-title">Algorithm Complexity</div>
+                        <div class="info-card-text">
+                            <div class="complexity-item"><span>Time:</span> O(n<sup>2.807</sup>) Strassen vs O(n<sup>3</sup>) Standard</div>
+                            <div class="complexity-item"><span>Space:</span> O(n<sup>2</sup>) for both algorithms</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="matrices-container">
+            <div class="matrix-section">
+                <h2>Matrix A (Energy Generation)</h2>
+                <div id="matrixA" class="matrix-grid"></div>
+            </div>
+            <div class="matrix-section">
+                <h2>Matrix B (Load Distribution)</h2>
+                <div id="matrixB" class="matrix-grid"></div>
+            </div>
+        </div>
+
+        <div id="results" class="result-section hidden">
+            <h2>Result Matrix (Grid Distribution)</h2>
+            <div id="resultMatrix" class="result-matrix"></div>
+            
+            <div class="metrics">
+                <div class="metric-card">
+                    <div class="metric-label">Algorithm Used</div>
+                    <div class="metric-value" id="algorithm">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Execution Time</div>
+                    <div class="metric-value" id="executionTime">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Operations Reduction</div>
+                    <div class="metric-value" id="operationsReduction">-</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Speedup Factor</div>
+                    <div class="metric-value" id="speedup">-</div>
+                </div>
+            </div>
+
+            <div class="complexity-section">
+                <div class="complexity-title">
+                    <span>🧠</span>
+                    <span>Complexity Analysis</span>
+                </div>
+                <div class="complexity-grid">
+                    <div>
+                        <div class="complexity-label">Strassen Time Complexity</div>
+                        <div class="complexity-value">O(n<sup>log₂7</sup>) ≈ O(n<sup>2.807</sup>)</div>
+                    </div>
+                    <div>
+                        <div class="complexity-label">Standard Time Complexity</div>
+                        <div class="complexity-value">O(n<sup>3</sup>)</div>
+                    </div>
+                    <div>
+                        <div class="complexity-label">Strassen Space Complexity</div>
+                        <div class="complexity-value">O(n<sup>2</sup>)</div>
+                    </div>
+                    <div>
+                        <div class="complexity-label">Standard Space Complexity</div>
+                        <div class="complexity-value">O(n<sup>2</sup>)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSize = 4;
+
+        // Initialize
+        document.getElementById('matrixSize').addEventListener('change', function() {
+            currentSize = parseInt(this.value);
+            createMatrixInputs();
+        });
+
+        createMatrixInputs();
+
+        function createMatrixInputs() {
+            const matrixA = document.getElementById('matrixA');
+            const matrixB = document.getElementById('matrixB');
+            
+            matrixA.innerHTML = '';
+            matrixB.innerHTML = '';
+            
+            matrixA.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+            matrixB.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+            
+            for (let i = 0; i < currentSize * currentSize; i++) {
+                const inputA = document.createElement('input');
+                inputA.type = 'number';
+                inputA.value = '0';
+                inputA.id = `a${i}`;
+                matrixA.appendChild(inputA);
+                
+                const inputB = document.createElement('input');
+                inputB.type = 'number';
+                inputB.value = '0';
+                inputB.id = `b${i}`;
+                matrixB.appendChild(inputB);
+            }
+        }
+
+        function getMatrixFromInputs(prefix) {
+            const matrix = [];
+            for (let i = 0; i < currentSize; i++) {
+                const row = [];
+                for (let j = 0; j < currentSize; j++) {
+                    const value = parseFloat(document.getElementById(`${prefix}${i * currentSize + j}`).value) || 0;
+                    row.push(value);
+                }
+                matrix.push(row);
+            }
+            return matrix;
+        }
+
+        function generateSampleData() {
+            for (let i = 0; i < currentSize * currentSize; i++) {
+                document.getElementById(`a${i}`).value = (Math.random() * 100).toFixed(2);
+                document.getElementById(`b${i}`).value = (Math.random() * 100).toFixed(2);
+            }
+        }
+
+        function standardMultiply(A, B) {
+            const n = A.length;
+            const result = Array(n).fill(0).map(() => Array(n).fill(0));
+            
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    for (let k = 0; k < n; k++) {
+                        result[i][j] += A[i][k] * B[k][j];
+                    }
+                }
+            }
+            return result;
+        }
+
+        function addMatrices(A, B) {
+            const n = A.length;
+            const result = Array(n).fill(0).map(() => Array(n).fill(0));
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    result[i][j] = A[i][j] + B[i][j];
+                }
+            }
+            return result;
+        }
+
+        function subtractMatrices(A, B) {
+            const n = A.length;
+            const result = Array(n).fill(0).map(() => Array(n).fill(0));
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    result[i][j] = A[i][j] - B[i][j];
+                }
+            }
+            return result;
+        }
+
+        function strassenMultiply(A, B) {
+            const n = A.length;
+            
+            if (n === 1) {
+                return [[A[0][0] * B[0][0]]];
+            }
+            
+            if (n === 2) {
+                const a11 = A[0][0], a12 = A[0][1];
+                const a21 = A[1][0], a22 = A[1][1];
+                const b11 = B[0][0], b12 = B[0][1];
+                const b21 = B[1][0], b22 = B[1][1];
+                
+                const m1 = (a11 + a22) * (b11 + b22);
+                const m2 = (a21 + a22) * b11;
+                const m3 = a11 * (b12 - b22);
+                const m4 = a22 * (b21 - b11);
+                const m5 = (a11 + a12) * b22;
+                const m6 = (a21 - a11) * (b11 + b12);
+                const m7 = (a12 - a22) * (b21 + b22);
+                
+                return [
+                    [m1 + m4 - m5 + m7, m3 + m5],
+                    [m2 + m4, m1 - m2 + m3 + m6]
+                ];
+            }
+            
+            const mid = Math.floor(n / 2);
+            
+            const A11 = [], A12 = [], A21 = [], A22 = [];
+            const B11 = [], B12 = [], B21 = [], B22 = [];
+            
+            for (let i = 0; i < mid; i++) {
+                A11.push(A[i].slice(0, mid));
+                A12.push(A[i].slice(mid));
+                B11.push(B[i].slice(0, mid));
+                B12.push(B[i].slice(mid));
+            }
+            for (let i = mid; i < n; i++) {
+                A21.push(A[i].slice(0, mid));
+                A22.push(A[i].slice(mid));
+                B21.push(B[i].slice(0, mid));
+                B22.push(B[i].slice(mid));
+            }
+            
+            const M1 = strassenMultiply(addMatrices(A11, A22), addMatrices(B11, B22));
+            const M2 = strassenMultiply(addMatrices(A21, A22), B11);
+            const M3 = strassenMultiply(A11, subtractMatrices(B12, B22));
+            const M4 = strassenMultiply(A22, subtractMatrices(B21, B11));
+            const M5 = strassenMultiply(addMatrices(A11, A12), B22);
+            const M6 = strassenMultiply(subtractMatrices(A21, A11), addMatrices(B11, B12));
+            const M7 = strassenMultiply(subtractMatrices(A12, A22), addMatrices(B21, B22));
+            
+            const C11 = addMatrices(subtractMatrices(addMatrices(M1, M4), M5), M7);
+            const C12 = addMatrices(M3, M5);
+            const C21 = addMatrices(M2, M4);
+            const C22 = addMatrices(subtractMatrices(addMatrices(M1, M3), M2), M6);
+            
+            const result = Array(n).fill(0).map(() => Array(n).fill(0));
+            
+            for (let i = 0; i < mid; i++) {
+                for (let j = 0; j < mid; j++) {
+                    result[i][j] = C11[i][j];
+                    result[i][j + mid] = C12[i][j];
+                    result[i + mid][j] = C21[i][j];
+                    result[i + mid][j + mid] = C22[i][j];
+                }
+            }
+            
+            return result;
+        }
+
+        function calculate() {
+            const matrixA = getMatrixFromInputs('a');
+            const matrixB = getMatrixFromInputs('b');
+            
+            const startStrassen = performance.now();
+            const resultStrassen = strassenMultiply(matrixA, matrixB);
+            const endStrassen = performance.now();
+            const strassenTime = endStrassen - startStrassen;
+            
+            const startStandard = performance.now();
+            const resultStandard = standardMultiply(matrixA, matrixB);
+            const endStandard = performance.now();
+            const standardTime = endStandard - startStandard;
+            
+            displayResult(resultStrassen);
+            
+            const standardOps = currentSize ** 3;
+            const strassenOps = 7 * (currentSize ** Math.log2(7));
+            const reduction = ((standardOps - strassenOps) / standardOps * 100).toFixed(1);
+            const speedup = (standardTime / strassenTime).toFixed(2);
+            
+            document.getElementById('algorithm').textContent = 'Strassen';
+            document.getElementById('executionTime').textContent = strassenTime.toFixed(3) + ' ms';
+            document.getElementById('operationsReduction').textContent = reduction + '%';
+            document.getElementById('speedup').textContent = speedup + 'x';
+            
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        function displayResult(matrix) {
+            const container = document.getElementById('resultMatrix');
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${currentSize}, 1fr)`;
+            
+            for (let i = 0; i < currentSize; i++) {
+                for (let j = 0; j < currentSize; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'result-cell';
+                    cell.textContent = matrix[i][j].toFixed(2);
+                    container.appendChild(cell);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
